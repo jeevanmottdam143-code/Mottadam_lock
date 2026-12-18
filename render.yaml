@@ -1,0 +1,31 @@
+# Render Blueprint: deploys the API (backend) and, optionally, the static frontend.
+services:
+  - type: web
+    name: mottadams-lock-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: SUPABASE_URL, sync: false }
+      - { key: SUPABASE_SERVICE_ROLE_KEY, sync: false }
+      - { key: CLIENT_URL, sync: false }
+      - { key: STORAGE_BUCKET, value: documents }
+      - { key: MAX_FILE_MB, value: "25" }
+      - { key: STORAGE_TOTAL_BYTES, value: "1073741824" }
+  - type: web
+    name: mottadams-lock-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - { type: rewrite, source: /*, destination: /index.html }
+    headers:
+      - { path: /sw.js, name: Cache-Control, value: no-cache }
+    envVars:
+      - { key: VITE_SUPABASE_URL, sync: false }
+      - { key: VITE_SUPABASE_ANON_KEY, sync: false }
+      - { key: VITE_API_URL, sync: false }
