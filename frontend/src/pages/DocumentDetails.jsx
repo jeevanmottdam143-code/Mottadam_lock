@@ -33,7 +33,13 @@ export default function DocumentDetails() {
   const act = (fn) => async () => { try { await fn(); } catch (e) { toast.error(errMsg(e)); } };
   return (
     <div className="max-w-3xl mx-auto space-y-5">
-      <button className="btn-ghost btn-sm" onClick={() => nav(-1)}><ArrowLeft size={15} />{t('back')}</button>
+      <button
+  className="btn-ghost btn-sm"
+  onClick={() => nav('/dashboard')}
+>
+  <ArrowLeft size={15} />
+  {t('back')}
+</button>
       <div className="card p-5 sm:p-6">
         <div className="flex items-start gap-4"><FileBadge ext={d.file_ext} size={56} />
           <div className="min-w-0 flex-1"><h1 className="text-xl font-extrabold text-navy break-words">{d.title}</h1><div className="flex flex-wrap gap-2 mt-2 items-center"><ExpiryChip date={d.expiry_date} />{d.deleted_at && <span className="chip bg-red-50 text-red-600">In Trash</span>}</div>{d.description && <p className="text-sm text-ink-soft mt-3 whitespace-pre-wrap">{d.description}</p>}</div></div>

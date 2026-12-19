@@ -22,15 +22,41 @@ export default function DocumentPreview({ doc, onClose, urlPath }) {
         const { url } = await fetchFileUrl(base, false);
         if (!alive) return;
         if (!canPreview) return setState({ loading: false, error: null, blobUrl: null, signed: url });
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('The file could not be loaded.');
-        const blob = await res.blob();
-        revoke = URL.createObjectURL(new Blob([blob], { type: doc.file_ext === 'pdf' ? 'application/pdf' : blob.type }));
-        if (alive) setState({ loading: false, error: null, blobUrl: revoke, signed: url });
+       if (doc.file_ext !== 'pdf') {
+  setState({
+    loading: false,
+    error: null,
+    blobUrl: url,
+    signed: url
+  });
+  return;
+}
+
+const res = await fetch(url);
+if (!res.ok) throw new Error('The file could not be loaded.');
+
+const blob = await res.blob();
+
+revoke = URL.createObjectURL(
+  new Blob([blob], { type: 'application/pdf' })
+);
+
+if (alive) {
+  setState({
+    loading: false,
+    error: null,
+    blobUrl: revoke,
+    signed: url
+  });
+}
       } catch (e) { if (alive) setState({ loading: false, error: errMsg(e, e.message), blobUrl: null, signed: null }); }
     })();
     return () => { alive = false; if (revoke) URL.revokeObjectURL(revoke); };
   }, [doc?.id]); // eslint-disable-line
+
+   // Do not render preview when no document is selected.
+  if (!doc) return null;
+
 
   const download = async () => { try { const { url, file_name } = await fetchFileUrl(base, true); triggerDownload(url, file_name); } catch (e) { setState((s) => ({ ...s, error: errMsg(e) })); } };
 
