@@ -11,15 +11,22 @@ const app = express();
 app.set('trust proxy', 1); // Render / Vercel sit behind a proxy: needed for correct client IPs and rate limits
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({
-  origin(origin, cb) {
-    if (!origin || env.origins.includes(origin)) return cb(null, true);
-    cb(new Error('Origin not allowed by CORS'));
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin || env.origins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error('Origin not allowed by CORS'));
   },
-  methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Authorization', 'Content-Type'],
   maxAge: 600,
-}));
+  optionsSuccessStatus: 204,
+};
+
+app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.use('/api', apiLimiter, routes);
